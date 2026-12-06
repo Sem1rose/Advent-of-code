@@ -118,27 +118,20 @@ pub fn part_one() {
     );
 }
 
-fn execute_ops2(ops: &[Ops]) -> usize {
-    let mut num = 0;
-    for &op in ops {
-        let new_num = match op {
-            Ops::Num(n) => num * 10 + n,
-            Ops::Mul(n) => num * n,
-            Ops::Div(n) => num / n,
-            Ops::Replace(n, w) => num
-                .to_string()
-                .replace(&n.to_string(), &w.to_string())
-                .parse()
-                .unwrap(),
-            Ops::Oct => format!("{num:o}").parse().unwrap(),
-            Ops::Bksp => num / 10,
-        };
-        if new_num < 10000 {
-            num = new_num;
-        }
-    }
-
-    num
+fn execute_op(num: usize, op: &Ops) -> usize {
+    let new_num = match op {
+        Ops::Num(n) => num * 10 + n,
+        Ops::Mul(n) => num * n,
+        Ops::Div(n) => num / n,
+        Ops::Replace(n, w) => num
+            .to_string()
+            .replace(&n.to_string(), &w.to_string())
+            .parse()
+            .unwrap(),
+        Ops::Oct => format!("{num:o}").parse().unwrap(),
+        Ops::Bksp => num / 10,
+    };
+    if new_num < 10_000 { new_num } else { num }
 }
 
 pub fn part_two() {
@@ -170,65 +163,22 @@ pub fn part_two() {
         })
         .collect_vec();
 
-    // let mut hashset = HashSet::with_capacity(1024);
-    // let mut ops_count = 1;
-    // loop {
-    //     let total_len = ops.len().pow(ops_count);
-    //     let batch_size = total_len.div_ceil(12);
-    //     for i in 0..12 {
-    //         let operations = ((i * batch_size)..((i + 1) * batch_size))
-    //             .filter_map(|x| {
-    //                 if x < total_len {
-    //                     Some(
-    //                         (0..ops_count)
-    //                             .map(|p| ops[(x / 9usize.pow(p)) % 9])
-    //                             .collect_vec(),
-    //                     )
-    //                 } else {
-    //                     None
-    //                 }
-    //             })
-    //             .collect_vec();
-    //         for op in operations {
-    //             hashset.insert(execute_ops2(&op));
-    //         }
-    //     }
-
-    //     println!("{}", hashset.iter().sum::<usize>());
-    //     ops_count += 1;
-    // }
-    let mut hashset = HashSet::new();
-    let mut ops_count = 1;
+    let mut all_nums = HashSet::new();
+    all_nums.insert(0);
+    let mut new_nums = all_nums.clone();
     loop {
-        let mut handles = Vec::with_capacity(2);
-        let total_len = ops.len().pow(ops_count);
-        let batch_size = total_len.div_ceil(2);
-        for i in 0..2 {
-            let operations = ((i * batch_size)..((i + 1) * batch_size))
-                .filter_map(|x| {
-                    if x < total_len {
-                        Some(
-                            (0..ops_count)
-                                .map(|p| ops[(x / ops.len().pow(p)) % ops.len()])
-                                .collect_vec(),
-                        )
-                    } else {
-                        None
-                    }
-                })
-                .collect_vec();
-            handles.push(thread::spawn(move || {
-                let mut nums = Vec::with_capacity(256);
-                for op in operations {
-                    nums.push(execute_ops2(&op));
-                }
-
-                nums
-            }));
+        for n in new_nums.drain().collect_vec() {
+            for op in &ops {
+                new_nums.insert(execute_op(n, op));
+            }
+        }
+        new_nums.retain(|x| !all_nums.contains(x));
+        if new_nums.is_empty() {
+            break;
         }
 
-        hashset.extend(handles.into_iter().flat_map(|x| x.join().unwrap()));
-        println!("{}", hashset.iter().sum::<usize>());
-        ops_count += 1;
+        all_nums.extend(&new_nums);
     }
+
+    println!("{}", all_nums.iter().sum::<usize>())
 }
