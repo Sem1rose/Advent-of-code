@@ -63,59 +63,59 @@ pub fn part_one() {
         })
         .collect_vec();
 
-    // let mut hashset = HashSet::with_capacity(ops.len().pow(3));
-    // let total_len = ops.len().pow(3);
-    // let batch_size = total_len.div_ceil(12);
-    // for i in 0..12 {
-    //     let operations = ((i * batch_size)..((i + 1) * batch_size))
-    //         .filter_map(|x| {
-    //             if x < total_len {
-    //                 Some(vec![ops[x % 9], ops[(x / 9) % 9], ops[(x / 81) % 9]])
-    //             } else {
-    //                 None
-    //             }
-    //         })
-    //         .collect_vec();
-    //     for op in operations {
-    //         hashset.insert(execute_ops(&op));
-    //     }
-    // }
-    // println!("{}", hashset.iter().sum::<usize>())
+    let mut hashset = HashSet::with_capacity(ops.len().pow(3));
+    let total_len = ops.len().pow(3);
+    let batch_size = total_len.div_ceil(12);
+    for i in 0..12 {
+        let operations = ((i * batch_size)..((i + 1) * batch_size))
+            .filter_map(|x| {
+                if x < total_len {
+                    Some(vec![ops[x % 9], ops[(x / 9) % 9], ops[(x / 81) % 9]])
+                } else {
+                    None
+                }
+            })
+            .collect_vec();
+        for op in operations {
+            hashset.insert(execute_ops(&op));
+        }
+    }
+    println!("{}", hashset.iter().sum::<usize>())
 
-    println!(
-        "{}",
-        thread::scope(|s| {
-            let mut handles = Vec::with_capacity(12);
+    // println!(
+    //     "{}",
+    //     thread::scope(|s| {
+    //         let mut handles = Vec::with_capacity(12);
 
-            let total_len = ops.len().pow(3);
-            let batch_size = total_len.div_ceil(12);
-            for i in 0..12 {
-                let operations = ((i * batch_size)..((i + 1) * batch_size))
-                    .filter_map(|x| {
-                        if x < total_len {
-                            Some(vec![ops[x % 9], ops[(x / 9) % 9], ops[(x / 81) % 9]])
-                        } else {
-                            None
-                        }
-                    })
-                    .collect_vec();
-                handles.push(s.spawn(move || {
-                    let mut nums = Vec::with_capacity(256);
-                    for op in operations {
-                        nums.push(execute_ops(&op));
-                    }
+    //         let total_len = ops.len().pow(3);
+    //         let batch_size = total_len.div_ceil(12);
+    //         for i in 0..12 {
+    //             let operations = ((i * batch_size)..((i + 1) * batch_size))
+    //                 .filter_map(|x| {
+    //                     if x < total_len {
+    //                         Some(vec![ops[x % 9], ops[(x / 9) % 9], ops[(x / 81) % 9]])
+    //                     } else {
+    //                         None
+    //                     }
+    //                 })
+    //                 .collect_vec();
+    //             handles.push(s.spawn(move || {
+    //                 let mut nums = Vec::with_capacity(256);
+    //                 for op in operations {
+    //                     nums.push(execute_ops(&op));
+    //                 }
 
-                    nums
-                }));
-            }
+    //                 nums
+    //             }));
+    //         }
 
-            HashSet::<usize, RandomState>::from_iter(
-                handles.into_iter().flat_map(|x| x.join().unwrap()),
-            )
-        })
-        .iter()
-        .sum::<usize>()
-    );
+    //         HashSet::<usize, RandomState>::from_iter(
+    //             handles.into_iter().flat_map(|x| x.join().unwrap()),
+    //         )
+    //     })
+    //     .iter()
+    //     .sum::<usize>()
+    // );
 }
 
 fn execute_op(num: usize, op: &Ops) -> usize {
