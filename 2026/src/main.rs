@@ -1,6 +1,7 @@
 use std::time::Instant;
 
 mod day1;
+mod day10;
 mod day2;
 mod day3;
 mod day4;
@@ -13,8 +14,8 @@ mod day9;
 fn main() {
     let now = Instant::now();
 
-    // day9::part_one();
-    day9::part_two();
+    day10::part_one();
+    // day10::part_two();
 
     let elapsed = now.elapsed();
     println!("Elapsed time: {:?}", elapsed);
