@@ -164,54 +164,58 @@ pub fn part_two() {
                             _ => unreachable!(),
                         }
                     })
+                    .chunk_by(|y| *y)
+                    .into_iter()
+                    .map(|(x, v)| (x, v.count()))
                     .collect_vec(),
             );
-            // map.iter().for_each(|y| {
-            //     y.iter()
-            //         .for_each(|z| if *z { print!(".") } else { print!("#") });
-            //     println!()
-            // });
-            // println!(
-            //     "{}\n",
-            //     region_paths_steps
-            //         .last()
-            //         .unwrap()
-            //         .iter()
-            //         .map(|x| match &x {
-            //             0 => 'U',
-            //             1 => 'D',
-            //             2 => 'R',
-            //             3 => 'L',
-            //             _ => unreachable!(),
-            //         })
-            //         .join("")
-            // );
+            map.iter().for_each(|y| {
+                y.iter()
+                    .for_each(|z| if *z { print!(".") } else { print!("#") });
+                println!()
+            });
+            println!(
+                "{}\n",
+                region_paths_steps
+                    .last()
+                    .unwrap()
+                    .iter()
+                    .map(|(x, l)| match &x {
+                        0 => format!("U{l}"),
+                        1 => format!("D{l}"),
+                        2 => format!("R{l}"),
+                        3 => format!("L{l}"),
+                        _ => unreachable!(),
+                    })
+                    .join("")
+            );
         }
 
-        // let mut steps = vec![];
-        // let mut steps_to_revert = vec![vec![]; region_paths.len()];
-        // loop {
-        //     let lasts = region_paths.iter().map(|x| x.last().copied()).collect_vec();
-        //     if lasts.iter().all(|x| x.is_none()) {
-        //         break;
-        //     }
-        //     if let Ok(val) = lasts.iter().all_equal_value() {
-        //         steps.push(val.unwrap());
-        //     } else {
-        //         let mut done = false;
-        //         for ((i_a, a), (i_b, b)) in lasts
-        //             .iter()
-        //             .enumerate()
-        //             .permutations(2)
-        //             .map(|x| x.into_iter().collect_tuple().unwrap())
-        //         {
-        //             if a == b {
-
-        //             }
-        //         }
-        //     }
-        // }
-        // total_cost *= steps.len();
+        let mut steps = vec![];
+        // let mut steps_to_revert = vec![vec![]; region_paths_steps.len()];
+        loop {
+            let lasts = region_paths_steps
+                .iter()
+                .map(|x| x.last().copied())
+                .collect_vec();
+            if lasts.iter().all(|x| x.is_none()) {
+                break;
+            }
+            if let Ok(val) = lasts.iter().all_equal_value() {
+                steps.push(val.unwrap());
+            } else {
+                let mut done = false;
+                for ((i_a, a), (i_b, b)) in lasts
+                    .iter()
+                    .enumerate()
+                    .permutations(2)
+                    .map(|x| x.into_iter().collect_tuple().unwrap())
+                {
+                    if a == b {}
+                }
+            }
+        }
+        total_cost *= steps.len();
     }
 
     println!("{total_cost}");
